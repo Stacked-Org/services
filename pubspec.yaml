@@ -4,9 +4,12 @@ version: 1.6.0
 homepage: https://github.com/FilledStacks/stacked/tree/master/packages/stacked_services
 
 environment:
-  sdk: ">=2.15.0 <3.0.0"
+  sdk: ^3.0.0
+  flutter: '>=3.47.0'
 
 dependencies:
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
 

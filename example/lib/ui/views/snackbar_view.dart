@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:stacked_services_example/enums/snackbar_type.dart';
 

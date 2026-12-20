@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get/get_navigation/src/dialog/dialog_route.dart';
 import 'package:get/get_navigation/src/router_report.dart';
@@ -16,7 +16,7 @@ String? _extractRouteName(Route? route) {
     return 'DIALOG ${route.hashCode}';
   }
 
-  if (route is GetModalBottomSheetRoute) {
+  if (route is GetModalBottomSheetRoute || route is ModalBottomSheetRoute) {
     return 'BOTTOMSHEET ${route.hashCode}';
   }
 
@@ -41,7 +41,8 @@ class _RouteData {
       name: _extractRouteName(route),
       isGetPageRoute: route is GetPageRoute,
       isDialog: route is GetDialogRoute,
-      isBottomSheet: route is GetModalBottomSheetRoute,
+      isBottomSheet:
+          route is GetModalBottomSheetRoute || route is ModalBottomSheetRoute,
     );
   }
 }

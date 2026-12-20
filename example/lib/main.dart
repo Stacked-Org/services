@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:stacked_services_example/app/app.locator.dart';
 import 'package:stacked_services_example/app/app.router.dart';

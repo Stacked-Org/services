@@ -1,7 +1,7 @@
 import 'package:stacked_services_example/enums/dialog_type.dart';
 
 import '../../app/app.locator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked_services/stacked_services.dart';
 
 void setupDialogUi() {

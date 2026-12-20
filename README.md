@@ -2,6 +2,19 @@
 
 Provides some essential services to aid in implementing the Stacked architecture. These services are only here to reduce boilerplate code for the users of the Stacked Architecture that uses the architecture as instructed by FilledStacks on the architecture series.
 
+## Standalone Material and Cupertino
+
+Use Flutter 3.47 or newer. Import `package:material_ui/material_ui.dart` for
+`MaterialApp`, themes, snackbar button styles, and Material widgets. Use
+`package:cupertino_ui/cupertino_ui.dart` for Cupertino widgets. Apps with
+custom localization delegates should use `GlobalMaterialLocalizations.delegates`
+from `material_ui`. Follow the [Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
+when upgrading an existing app.
+
+Keep `StackedService.navigatorKey` and `StackedService.routeObserver` on your
+app navigator. The observer tracks sheets opened by the standalone Material API
+as well as existing GetX sheets.
+
 ## Git Conventional Commits
 
 Since version `1.0.1` we will try to stick with **Conventional Commits** specification.

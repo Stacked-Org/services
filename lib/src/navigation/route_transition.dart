@@ -33,9 +33,6 @@ extension ToGetTransition on Transition {
         return G.Transition.rightToLeftWithFade;
       case Transition.noTransition:
         return G.Transition.noTransition;
-
-      default:
-        return G.Transition.rightToLeft;
     }
   }
 }
