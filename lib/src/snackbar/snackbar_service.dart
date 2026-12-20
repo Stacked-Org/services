@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:stacked_shared/stacked_shared.dart' as sc;
 import 'package:stacked_services/src/exceptions/custom_snackbar_exception.dart';
 import 'package:stacked_services/src/snackbar/snackbar_config.dart';
 
-import 'stacked_snackbar_customizations.dart';
+import 'stacked_snackbar_customizations.dart' hide SnackPosition, SnackStyle;
 
 /// A service that allows the user to show the snackbar from a ViewModel
 class SnackbarService {
@@ -32,8 +32,8 @@ class SnackbarService {
   /// function takes in a [String] to display as the title and a `Function` to be used to the
   /// onTap callback
   void registerCustomMainButtonBuilder({
-    @required dynamic variant,
-    @required Widget Function(String?, Function?)? builder,
+    required dynamic variant,
+    required Widget Function(String?, Function?)? builder,
   }) =>
       _mainButtonBuilder[variant] = builder;
 
@@ -66,9 +66,10 @@ class SnackbarService {
       config: _snackbarConfig,
     );
 
-    Get.snackbar(
-      title,
-      message,
+    // Get.snackbar requires an SDK TextButton. The raw API accepts any widget.
+    Get.rawSnackbar(
+      title: title,
+      message: message,
       titleText: title.isNotEmpty
           ? Text(
               title,
@@ -97,37 +98,40 @@ class SnackbarService {
               textAlign: _snackbarConfig?.messageTextAlign ?? TextAlign.left,
             )
           : SizedBox.shrink(),
-      shouldIconPulse: _snackbarConfig?.shouldIconPulse,
+      shouldIconPulse: _snackbarConfig?.shouldIconPulse ?? true,
       onTap: onTap,
-      barBlur: _snackbarConfig?.barBlur,
+      barBlur: _snackbarConfig?.barBlur ?? 7.0,
       isDismissible: _snackbarConfig?.isDismissible ?? true,
       duration: duration ?? _snackbarConfig?.duration,
-      snackPosition: _snackbarConfig?.snackPosition.toGet,
-      backgroundColor: _snackbarConfig?.backgroundColor ?? Colors.grey[800],
+      snackPosition: _snackbarConfig?.snackPosition.toGet ?? SnackPosition.TOP,
+      backgroundColor: _snackbarConfig?.backgroundColor ?? Colors.grey.shade800,
       margin: _snackbarConfig?.margin ??
           const EdgeInsets.symmetric(horizontal: 10, vertical: 25),
-      mainButton: mainButtonWidget,
+      mainButton: _materialAction(mainButtonWidget),
       icon: _snackbarConfig?.icon,
       maxWidth: _snackbarConfig?.maxWidth,
-      padding: _snackbarConfig?.padding,
-      borderRadius: _snackbarConfig?.borderRadius,
+      padding: _snackbarConfig?.padding ?? const EdgeInsets.all(16),
+      borderRadius: _snackbarConfig?.borderRadius ?? 15,
       borderColor: _snackbarConfig?.borderColor,
-      borderWidth: _snackbarConfig?.borderWidth,
+      borderWidth: _snackbarConfig?.borderWidth ?? 1,
       leftBarIndicatorColor: _snackbarConfig?.leftBarIndicatorColor,
       boxShadows: _snackbarConfig?.boxShadows,
       backgroundGradient: _snackbarConfig?.backgroundGradient,
       dismissDirection: _snackbarConfig?.dismissDirection,
-      showProgressIndicator: _snackbarConfig?.showProgressIndicator,
+      showProgressIndicator: _snackbarConfig?.showProgressIndicator ?? false,
       progressIndicatorController: _snackbarConfig?.progressIndicatorController,
       progressIndicatorBackgroundColor:
           _snackbarConfig?.progressIndicatorBackgroundColor,
       progressIndicatorValueColor: _snackbarConfig?.progressIndicatorValueColor,
-      snackStyle: _snackbarConfig?.snackStyle.toGet,
-      forwardAnimationCurve: _snackbarConfig?.forwardAnimationCurve,
-      reverseAnimationCurve: _snackbarConfig?.reverseAnimationCurve,
-      animationDuration: _snackbarConfig?.animationDuration,
-      overlayBlur: _snackbarConfig?.overlayBlur,
-      overlayColor: _snackbarConfig?.overlayColor,
+      snackStyle: _snackbarConfig?.snackStyle.toGet ?? SnackStyle.FLOATING,
+      forwardAnimationCurve:
+          _snackbarConfig?.forwardAnimationCurve ?? Curves.easeOutCirc,
+      reverseAnimationCurve:
+          _snackbarConfig?.reverseAnimationCurve ?? Curves.easeOutCirc,
+      animationDuration:
+          _snackbarConfig?.animationDuration ?? const Duration(seconds: 1),
+      overlayBlur: _snackbarConfig?.overlayBlur ?? 0,
+      overlayColor: _snackbarConfig?.overlayColor ?? Colors.transparent,
       userInputForm: _snackbarConfig?.userInputForm,
     );
   }
@@ -219,7 +223,7 @@ class SnackbarService {
       leftBarIndicatorColor: snackbarConfig.leftBarIndicatorColor,
       boxShadows: snackbarConfig.boxShadows,
       backgroundGradient: snackbarConfig.backgroundGradient,
-      mainButton: mainButtonWidget,
+      mainButton: _materialAction(mainButtonWidget),
       onTap: (snackbar) => onTap?.call(),
       duration: duration ?? snackbarConfig.duration,
       isDismissible: snackbarConfig.isDismissible,
@@ -258,6 +262,12 @@ class SnackbarService {
       return Get.closeCurrentSnackbar();
     }
   }
+
+  // GetSnackBar supplies a legacy Material ancestor that standalone buttons
+  // cannot use for ink effects.
+  Widget? _materialAction(Widget? action) => action == null
+      ? null
+      : Material(type: MaterialType.transparency, child: action);
 
   TextButton? _getMainButtonWidget({
     String? mainButtonTitle,

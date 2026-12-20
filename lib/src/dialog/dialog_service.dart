@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:stacked_services/src/dialog/platform_dialog.dart';
 import 'package:stacked_services/src/models/overlay_request.dart';
@@ -26,9 +26,11 @@ class DialogService {
     _dialogBuilders = {...?_dialogBuilders, ...builders};
   }
 
-  Map<dynamic, DialogBuilder> _customDialogBuilders = Map<dynamic, DialogBuilder>();
+  Map<dynamic, DialogBuilder> _customDialogBuilders =
+      Map<dynamic, DialogBuilder>();
 
-  @Deprecated('Prefer to use the StackedServices.navigatorKey instead of using this key. This will be removed in the next major version update for stacked.')
+  @Deprecated(
+      'Prefer to use the StackedServices.navigatorKey instead of using this key. This will be removed in the next major version update for stacked.')
   get navigatorKey {
     return Get.key;
   }
@@ -45,7 +47,9 @@ class DialogService {
   )
   void registerCustomDialogBuilder({
     required dynamic variant,
-    required Widget Function(BuildContext, DialogRequest, Function(DialogResponse)) builder,
+    required Widget Function(
+            BuildContext, DialogRequest, Function(DialogResponse))
+        builder,
   }) {
     _customDialogBuilders[variant] = builder;
   }
@@ -86,7 +90,9 @@ class DialogService {
         navigatorKey: navigatorKey,
       );
     } else {
-      var _dialogType = GetPlatform.isAndroid ? DialogPlatform.Material : DialogPlatform.Cupertino;
+      var _dialogType = GetPlatform.isAndroid
+          ? DialogPlatform.Material
+          : DialogPlatform.Cupertino;
       return _showDialog(
         title: title,
         description: description,
@@ -115,44 +121,58 @@ class DialogService {
     GlobalKey<NavigatorState>? navigatorKey,
   }) {
     var isConfirmationDialog = cancelTitle != null;
-    return Get.dialog<DialogResponse>(
-      PlatformDialog(
-        key: Key('dialog_view'),
-        dialogPlatform: dialogPlatform,
-        title: title,
-        content: description,
-        actions: <Widget>[
-          if (isConfirmationDialog)
+    final context = navigatorKey?.currentContext ?? Get.key.currentContext!;
+    // Get.dialog looks up the SDK MaterialLocalizations on the navigator.
+    // Use the platform-neutral route and resolve the label in material_ui.
+    return Get.generalDialog<DialogResponse>(
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black54,
+      transitionDuration: Get.defaultDialogTransitionDuration,
+      transitionBuilder: (_, animation, secondaryAnimation, child) =>
+          FadeTransition(
+        opacity: animation
+            .drive(CurveTween(curve: Get.defaultDialogTransitionCurve)),
+        child: child,
+      ),
+      pageBuilder: (context, animation, secondaryAnimation) => SafeArea(
+        child: PlatformDialog(
+          key: Key('dialog_view'),
+          dialogPlatform: dialogPlatform,
+          title: title,
+          content: description,
+          actions: <Widget>[
+            if (isConfirmationDialog)
+              PlatformButton(
+                key: Key('dialog_touchable_cancel'),
+                textChildKey: Key('dialog_text_cancelButtonText'),
+                dialogPlatform: dialogPlatform,
+                text: cancelTitle,
+                cancelBtnColor: cancelTitleColor,
+                isCancelButton: true,
+                onPressed: () {
+                  completeDialog(
+                    DialogResponse(
+                      confirmed: false,
+                    ),
+                  );
+                },
+              ),
             PlatformButton(
-              key: Key('dialog_touchable_cancel'),
-              textChildKey: Key('dialog_text_cancelButtonText'),
+              key: Key('dialog_touchable_confirm'),
+              textChildKey: Key('dialog_text_confirmButtonText'),
               dialogPlatform: dialogPlatform,
-              text: cancelTitle,
-              cancelBtnColor: cancelTitleColor,
-              isCancelButton: true,
+              text: buttonTitle!,
+              confirmationBtnColor: buttonTitleColor,
               onPressed: () {
                 completeDialog(
                   DialogResponse(
-                    confirmed: false,
+                    confirmed: true,
                   ),
                 );
               },
             ),
-          PlatformButton(
-            key: Key('dialog_touchable_confirm'),
-            textChildKey: Key('dialog_text_confirmButtonText'),
-            dialogPlatform: dialogPlatform,
-            text: buttonTitle!,
-            confirmationBtnColor: buttonTitleColor,
-            onPressed: () {
-              completeDialog(
-                DialogResponse(
-                  confirmed: true,
-                ),
-              );
-            },
-          ),
-        ],
+          ],
+        ),
       ),
       barrierDismissible: barrierDismissible,
       routeSettings: routeSettings,
@@ -192,7 +212,9 @@ class DialogService {
     RouteSettings? routeSettings,
     GlobalKey<NavigatorState>? navigatorKey,
     RouteTransitionsBuilder? transitionBuilder,
-    @Deprecated('Prefer to use `data` and pass in a generic type. customData doesn\'t work anymore') dynamic customData,
+    @Deprecated(
+        'Prefer to use `data` and pass in a generic type. customData doesn\'t work anymore')
+    dynamic customData,
     R? data,
   }) {
     assert(

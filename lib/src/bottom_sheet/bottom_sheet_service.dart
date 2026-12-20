@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:stacked_services/src/models/overlay_request.dart';
 import 'package:stacked_services/src/models/overlay_response.dart';
@@ -37,19 +37,20 @@ class BottomSheetService {
     bool useRootNavigator = false,
     double elevation = 1,
   }) {
-    return Get.bottomSheet<SheetResponse?>(
-      Material(
-        type: MaterialType.transparency,
-        child: GeneralBottomSheet(
-          title: title,
-          description: description ?? '',
-          confirmButtonTitle: confirmButtonTitle,
-          cancelButtonTitle: cancelButtonTitle,
-          onConfirmTapped: () => completeSheet(SheetResponse(confirmed: true)),
-          onCancelTapped: () => completeSheet(SheetResponse(confirmed: false)),
-        ),
-      ),
-      backgroundColor: Theme.of(Get.context!).brightness == Brightness.light
+    final context = Get.key.currentContext!;
+    return showModalBottomSheet<SheetResponse?>(
+      context: context,
+      builder: _aboveKeyboard((context) => GeneralBottomSheet(
+            title: title,
+            description: description ?? '',
+            confirmButtonTitle: confirmButtonTitle,
+            cancelButtonTitle: cancelButtonTitle,
+            onConfirmTapped: () =>
+                completeSheet(SheetResponse(confirmed: true)),
+            onCancelTapped: () =>
+                completeSheet(SheetResponse(confirmed: false)),
+          )),
+      backgroundColor: Theme.of(context).brightness == Brightness.light
           ? Colors.white
           : Colors.grey[800],
       elevation: elevation,
@@ -62,10 +63,12 @@ class BottomSheetService {
       isDismissible: barrierDismissible,
       isScrollControlled: isScrollControlled,
       enableDrag: barrierDismissible && enableDrag,
-      exitBottomSheetDuration: exitBottomSheetDuration,
-      enterBottomSheetDuration: enterBottomSheetDuration,
-      ignoreSafeArea: ignoreSafeArea,
-      settings: RouteSettings(
+      sheetAnimationStyle: AnimationStyle(
+        duration: enterBottomSheetDuration,
+        reverseDuration: exitBottomSheetDuration,
+      ),
+      useSafeArea: !(ignoreSafeArea ?? true),
+      routeSettings: RouteSettings(
           name: 'general_${_hashConcateator([
             title,
             description,
@@ -126,40 +129,42 @@ class BottomSheetService {
 
     final sheetBuilder = _sheetBuilders![variant];
 
-    return Get.bottomSheet<SheetResponse<T>>(
-      Material(
-        type: MaterialType.transparency,
-        child: sheetBuilder!(
-          Get.context!,
-          SheetRequest<R>(
-            title: title,
-            description: description,
-            hasImage: hasImage,
-            imageUrl: imageUrl,
-            showIconInMainButton: showIconInMainButton,
-            mainButtonTitle: mainButtonTitle,
-            showIconInSecondaryButton: showIconInSecondaryButton,
-            secondaryButtonTitle: secondaryButtonTitle,
-            showIconInAdditionalButton: showIconInAdditionalButton,
-            additionalButtonTitle: additionalButtonTitle,
-            takesInput: takesInput,
-            // ignore: deprecated_member_use_from_same_package
-            customData: customData,
-            variant: variant,
-            data: data,
-          ),
-          completeSheet,
-        ),
-      ),
+    return showModalBottomSheet<SheetResponse<T>>(
+      context: Get.key.currentContext!,
+      backgroundColor: Colors.transparent,
+      barrierLabel: barrierLabel.isEmpty ? null : barrierLabel,
+      builder: _aboveKeyboard((context) => sheetBuilder!(
+            context,
+            SheetRequest<R>(
+              title: title,
+              description: description,
+              hasImage: hasImage,
+              imageUrl: imageUrl,
+              showIconInMainButton: showIconInMainButton,
+              mainButtonTitle: mainButtonTitle,
+              showIconInSecondaryButton: showIconInSecondaryButton,
+              secondaryButtonTitle: secondaryButtonTitle,
+              showIconInAdditionalButton: showIconInAdditionalButton,
+              additionalButtonTitle: additionalButtonTitle,
+              takesInput: takesInput,
+              // ignore: deprecated_member_use_from_same_package
+              customData: customData,
+              variant: variant,
+              data: data,
+            ),
+            completeSheet,
+          )),
       barrierColor: barrierColor,
       elevation: elevation,
       isDismissible: barrierDismissible,
       isScrollControlled: isScrollControlled,
       enableDrag: barrierDismissible && enableDrag,
-      exitBottomSheetDuration: exitBottomSheetDuration,
-      enterBottomSheetDuration: enterBottomSheetDuration,
-      ignoreSafeArea: ignoreSafeArea,
-      settings: RouteSettings(
+      sheetAnimationStyle: AnimationStyle(
+        duration: enterBottomSheetDuration,
+        reverseDuration: exitBottomSheetDuration,
+      ),
+      useSafeArea: !(ignoreSafeArea ?? true),
+      routeSettings: RouteSettings(
           name: '$variant\_${_hashConcateator([
             title,
             description,
@@ -178,6 +183,17 @@ class BottomSheetService {
     Get.back(result: response);
   }
 }
+
+// Match the keyboard clearance previously provided by Get.bottomSheet.
+// Descendants should only see the insets that are still unconsumed.
+WidgetBuilder _aboveKeyboard(WidgetBuilder builder) => (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: Builder(builder: builder),
+      ),
+    );
 
 String _hashConcateator(List<String?> objects) {
   return _generateMd5(objects.join(''));
